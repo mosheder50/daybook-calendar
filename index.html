@@ -317,10 +317,6 @@ table.bk th.evc,table.bk td.evc{text-align:center;padding-left:0;padding-right:0
 table.bk td.evc input{width:24px;height:24px;margin:0;accent-color:var(--red);cursor:pointer}
 table.bk td.evc small{font-size:12px;color:var(--muted);font-weight:600}
 @media screen{table.bk tr.evon td{color:var(--red);font-weight:600}table.bk tr.evon + tr.why td{color:var(--red)}}
-.btn.outline.repevo{margin-top:10px;height:44px;width:100%;border-color:var(--red);color:var(--red)}
-.evchk{display:flex;align-items:center;gap:12px;margin:14px 0 0;min-height:50px;padding:10px 14px;border:1px solid #CFC8BB;border-radius:var(--r);background:#fff;font-weight:600;font-size:17px;cursor:pointer}
-.evchk input{width:24px;height:24px;flex:none;accent-color:var(--red);margin:0}
-.evchk:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
 @media print{.evc,.repevo,#tEvHint{display:none!important}table.bk col.evc{display:table-column!important;width:0!important}}
 </style>
 </head>
@@ -470,8 +466,6 @@ table.bk td.evc small{font-size:12px;color:var(--muted);font-weight:600}
     <div class="done" id="fdone"></div>
     <input class="f" id="fother" maxlength="200" autocomplete="off" placeholder="Type it; next time it is a choice" hidden>
     <div class="err" id="doneErr"></div>
-    <label class="evchk" for="fevero"><input type="checkbox" id="fevero"> Updated on eVero</label>
-    <div class="hint">Ticked visits show red on the calendar.</div>
     <div class="err" id="ferr"></div>
     <div class="actions">
       <button type="button" class="btn" id="cancel">Cancel</button>
@@ -943,7 +937,6 @@ function openForm(entry, date) {
   $("frate").value = r != null ? r : "";
   fillDone(entry ? entry.note : "");
   loadDone().then(ch => { if (ch && $("form").open) fillDone(doneNote()); });
-  $("fevero").checked = !!(entry && entry.evero); // Round 20
   $("delRow").style.display = entry ? "flex" : "none";
   $("ferr").textContent = ""; $("liveWarn").classList.remove("on");
   showHours(); rateHint(); syncPick(); holCheck(); ybCache = {}; balCheck();
@@ -972,7 +965,7 @@ async function submit(force) {
   let body = pending;
   if (!force) {
     const rv = $("frate").value.trim(), only = $("fonly").checked;
-    body = { name: $("fname").value.trim(), date: $("fdate").value, time: $("ftime").value, end: $("fend").value, note: doneNote(), evero: $("fevero").checked ? 1 : 0,
+    body = { name: $("fname").value.trim(), date: $("fdate").value, time: $("ftime").value, end: $("fend").value, note: doneNote(),
              rate: only && rv !== "" ? Number(rv) : null, clientRate: !only && rv !== "" ? Number(rv) : null };
     if (!body.name) return ($("ferr").textContent = "Please type a name.");
     if (!body.date) return ($("ferr").textContent = "Please pick a date.");
@@ -1061,7 +1054,6 @@ function renderTotals() {
       (byAg ? '<div class="rateline" style="margin-bottom:0">Bills to: <b class="billto">' + esc(agencyOf(k) || "no agency") + "</b></div>" : "") + yearRepLine(k, mTo, tH) +
       '<table class="bk" style="margin-top:8px"><colgroup><col style="width:19%"><col style="width:14%"><col><col style="width:15%"><col class="evc" style="width:16%"></colgroup><thead><tr><th>Date</th><th>Day</th><th>Time</th><th class=r>Hours</th><th class="evc">eVero</th></tr></thead><tbody>' + rows +
       '<tr class="tot"><td colspan=3>Total, ' + g.list.length + (g.list.length === 1 ? " booking" : " bookings") + "</td><td class=r>" + fmtH(tH) + '</td><td class="evc"><small>' + nEv + "/" + g.list.length + "</small></td></tr></tbody></table>" +
-      '<button class="btn outline repevo noprint" data-evall="' + esc(k) + '" data-on="' + (nEv < g.list.length ? 1 : 0) + '">' + (nEv < g.list.length ? "Tick all eVero, this month" : "Untick all eVero, this month") + "</button>" +
       '<button class="btn outline repcov noprint" data-cover="' + esc(k) + '">Billing cover sheet</button></section>';
   });
   Object.keys(sec).sort((a, b) => a === "~none" ? 1 : b === "~none" ? -1 : sec[a].name.localeCompare(sec[b].name)).forEach(a => {
@@ -1217,13 +1209,6 @@ async function setEvero(ids, on) {
   renderTotals(); toast(on ? (ids.length > 1 ? ids.length + " visits marked: updated on eVero" : "Marked: updated on eVero") : (ids.length > 1 ? ids.length + " visits unticked" : "eVero tick removed")); return true;
 }
 $("rep").addEventListener("change", e => { const c = e.target.closest("[data-evo]"); if (!c) return; c.disabled = true; setEvero([c.dataset.evo], c.checked); });
-$("rep").addEventListener("click", e => {
-  const b = e.target.closest("[data-evall]"); if (!b) return;
-  const on = b.dataset.on === "1", list = tEntries.filter(x => nkey(x.name) === b.dataset.evall && !!x.evero !== on);
-  if (!list.length) return;
-  if (!confirm((on ? "Mark " : "Untick ") + list.length + (list.length === 1 ? " visit" : " visits") + " of " + list[0].name + " in " + $("tTitle").textContent + (on ? " as updated on eVero?" : " (not updated on eVero)?"))) return;
-  b.disabled = true; setEvero(list.map(x => x.id), on);
-});
 $("rep").addEventListener("click", async e => {
   const b = e.target.closest("[data-saverate]"); if (!b) return;
   const inp = $("rep").querySelector('[data-rate="' + CSS.escape(b.dataset.saverate) + '"]');
