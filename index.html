@@ -73,7 +73,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:32px;line-height
 .sub{color:var(--muted);font-size:15px;margin:0 0 12px}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:12px}
-.item .t{font-weight:700;min-width:84px;font-variant-numeric:tabular-nums}
+.item .t{font-weight:700;min-width:84px;font-variant-numeric:tabular-nums}.item .te{display:block;font-weight:700;color:inherit;margin-top:2px}
 .item .nm{font-weight:600;font-size:18px;word-break:break-word}
 .item .nt{color:var(--muted);font-size:15px;word-break:break-word}
 .item.c{border-color:#F5C89A;border-left-color:var(--clash);background:var(--clash-soft)}
@@ -893,8 +893,8 @@ function render() {
 function itemHtml(x, ov, withDate) {
   const others = ov[x.id] || [];
   const same = others.length && others.every(n => nkey(n) === nkey(x.name));
-  return '<li><button class="item' + (others.length ? " c" : "") + (x.evero ? " evo" : "") + '" data-id="' + x.id + '"><span class="t">' + fmtTime(x.time) + '</span><span><div class="nm">' + esc(x.name) + "</div>" +
-    '<div class="hrs">until ' + fmtTime(endT(x)) + " · " + fmtH(hours(x)) + (hours(x) === 1 ? " hour" : " hours") + "</div>" +
+  return '<li><button class="item' + (others.length ? " c" : "") + (x.evero ? " evo" : "") + '" data-id="' + x.id + '"><span class="t">' + fmtTime(x.time) + '<span class="te">to ' + fmtTime(endT(x)) + '</span></span><span><div class="nm">' + esc(x.name) + "</div>" +
+    '<div class="hrs">' + fmtTime(x.time) + " – " + fmtTime(endT(x)) + " · " + fmtH(hours(x)) + (hours(x) === 1 ? " hour" : " hours") + "</div>" +
     (withDate ? '<div class="dt">' + fmtShort(x.date) + "</div>" : "") + (x.note ? '<div class="nt">' + esc(x.note) + "</div>" : "") +
     (x.evero ? '<span class="etag">eVero &#10003;</span>' : "") + (others.length ? '<span class="tag">' + (same ? "CLASH: entered twice" : "CLASH with " + esc(others.join(", "))) + "</span>" : "") + "</span></button></li>";
 }
