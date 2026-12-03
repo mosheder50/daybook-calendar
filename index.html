@@ -304,6 +304,24 @@ body.needsignin .wrap,body.needsignin .fab{display:none!important}
 .ev.c{background:var(--red-soft);border-left-color:var(--red);color:var(--red)}
 @media(max-width:859px){.day{padding:4px 1px 16px}.day .n{font-size:14px;width:24px;height:24px;margin-left:2px}.ev{border-left-width:2px;padding:1px 0 1px 2px;letter-spacing:-.01em}.ev .et{letter-spacing:-.04em}}
 @media(min-width:860px){.ev{font-size:13px;line-height:17px;padding:1px 4px 1px 5px}.ev .et{letter-spacing:0}}
+/* Round 20 (2026-12-03): "Updated on eVero" tick: solid red with white text + "eVero ✓" (clash stays pale red with CLASH tag) */
+.ev.evo{background:var(--red);border-left-color:#6E0B10;color:#fff}
+.ev .eok{display:block;font-weight:800;font-size:9px;line-height:11px;letter-spacing:0}
+@media(min-width:860px){.ev .eok{font-size:11px;line-height:14px}}
+.item.evo{background:var(--red);border-color:var(--red);border-left-color:#6E0B10;color:#fff}
+.item.evo .hrs,.item.evo .nt,.item.evo .dt{color:#FFE4E4}
+.item.evo .tag{background:#5A080C}
+.etag{display:inline-block;background:#fff;color:var(--red);font-size:12px;font-weight:800;letter-spacing:.03em;border-radius:4px;padding:0 6px;margin:4px 6px 0 0}
+.legend i.evl{background:var(--red);color:#fff;font-style:normal;font-size:10px;line-height:12px;text-align:center;font-weight:800}
+table.bk th.evc,table.bk td.evc{text-align:center;padding-left:0;padding-right:0}
+table.bk td.evc input{width:24px;height:24px;margin:0;accent-color:var(--red);cursor:pointer}
+table.bk td.evc small{font-size:12px;color:var(--muted);font-weight:600}
+@media screen{table.bk tr.evon td{color:var(--red);font-weight:600}table.bk tr.evon + tr.why td{color:var(--red)}}
+.repevo{margin-top:10px;height:44px;width:100%;border-color:var(--red);color:var(--red)}
+.evchk{display:flex;align-items:center;gap:12px;margin:14px 0 0;min-height:50px;padding:10px 14px;border:1px solid #CFC8BB;border-radius:var(--r);background:#fff;font-weight:600;font-size:17px;cursor:pointer}
+.evchk input{width:24px;height:24px;flex:none;accent-color:var(--red);margin:0}
+.evchk:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+@media print{.evc,.repevo,#tEvHint{display:none!important}}
 </style>
 </head>
 <body>
@@ -367,7 +385,7 @@ body.needsignin .wrap,body.needsignin .fab{display:none!important}
         <div class="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
         <div class="grid" id="grid"></div>
       </div>
-      <div class="legend"><span><i style="background:var(--accent)"></i>Booked</span><span><i style="background:var(--red)"></i>Clash: times overlap</span><span><i style="background:#FBF3E1;border:1px solid #E6CF9C"></i>Shabbos / Yom Tov</span><span><i style="background:#C98A1B;border-radius:50%"></i>Jewish holiday (outside Israel)</span></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Booked</span><span><i style="background:var(--red)"></i>Clash: times overlap</span><span><i class="evl">&#10003;</i>Updated on eVero</span><span><i style="background:#FBF3E1;border:1px solid #E6CF9C"></i>Shabbos / Yom Tov</span><span><i style="background:#C98A1B;border-radius:50%"></i>Jewish holiday (outside Israel)</span></div>
     </div>
     <section class="panel" id="panel">
       <h2 id="dayTitle">Day</h2>
@@ -415,6 +433,7 @@ body.needsignin .wrap,body.needsignin .fab{display:none!important}
       <button class="btn primary" id="printBtn">Print or save PDF</button>
     </div>
     <label class="chk noprint"><input type="checkbox" id="tPb" checked> When printing, start each client on a new page (each agency always starts on a new page)</label>
+    <p class="hint noprint" id="tEvHint" style="margin:10px 0 0">Tick <b>eVero</b> next to a visit once it is entered on eVero. Ticked visits show red on the calendar.</p>
     <div class="rep" id="rep"></div>
   </div>
   <p class="sifoot noprint" id="siFoot">Signed in as <b id="siWho"></b> &middot; <button type="button" id="pwOpen">Change password</button> &middot; <button type="button" id="siOut">Sign out</button></p>
@@ -451,6 +470,8 @@ body.needsignin .wrap,body.needsignin .fab{display:none!important}
     <div class="done" id="fdone"></div>
     <input class="f" id="fother" maxlength="200" autocomplete="off" placeholder="Type it; next time it is a choice" hidden>
     <div class="err" id="doneErr"></div>
+    <label class="evchk" for="fevero"><input type="checkbox" id="fevero"> Updated on eVero</label>
+    <div class="hint">Ticked visits show red on the calendar.</div>
     <div class="err" id="ferr"></div>
     <div class="actions">
       <button type="button" class="btn" id="cancel">Cancel</button>
@@ -869,7 +890,7 @@ function render() {
     const hols = holsOf(k), hb = hebDate(k), nw = noWork(k);
     const cls = ["day", d.getMonth() !== view.getMonth() ? "other" : "", k === today ? "today" : "", k === selected ? "sel" : "", clash ? "clash" : "", nw ? "yt" : ""].join(" ");
     const holHtml = (hb ? '<span class="hd">' + hb[0] + '<span class="hm"> ' + hb[1] + "</span></span>" : "") + (hols.length ? '<span class="hdot hc-' + hols[0][1] + '"></span><span class="hol">' + hols.slice(0, 2).map(x => '<span class="hc-' + x[1] + '" title="' + esc(x[0]) + '">' + esc(x[0]) + "</span>").join("") + "</span>" : "");
-    const names = list.slice(0, 3).map(x => '<span class="ev' + (ov[x.id] ? " c" : "") + '"><span class="et">' + calRange(x) + '</span><span class="en">' + esc(x.name) + "</span></span>").join("") + (list.length > 3 ? '<span class="more">+' + (list.length - 3) + " more</span>" : "");
+    const names = list.slice(0, 3).map(x => '<span class="ev' + (ov[x.id] ? " c" : "") + (x.evero ? " evo" : "") + '"><span class="et">' + calRange(x) + '</span><span class="en">' + esc(x.name) + "</span>" + (x.evero ? '<span class="eok">eVero &#10003;</span>' : "") + "</span>").join("") + (list.length > 3 ? '<span class="more">+' + (list.length - 3) + " more</span>" : "");
     html += '<button class="' + cls + '" data-d="' + k + '" aria-label="' + esc(fmtDay(k)) + (hols.length ? ", " + esc(hols.map(x => x[0]).join(", ")) : "") + ", " + list.length + ' booked"><span class="n">' + d.getDate() + "</span>" + holHtml + (list.length ? '<span class="count">' + list.length + '</span><span class="names">' + names + "</span>" : "") + "</button>";
   }
   $("grid").innerHTML = html;
@@ -878,10 +899,10 @@ function render() {
 function itemHtml(x, ov, withDate) {
   const others = ov[x.id] || [];
   const same = others.length && others.every(n => nkey(n) === nkey(x.name));
-  return '<li><button class="item' + (others.length ? " c" : "") + '" data-id="' + x.id + '"><span class="t">' + fmtTime(x.time) + '</span><span><div class="nm">' + esc(x.name) + "</div>" +
+  return '<li><button class="item' + (others.length ? " c" : "") + (x.evero ? " evo" : "") + '" data-id="' + x.id + '"><span class="t">' + fmtTime(x.time) + '</span><span><div class="nm">' + esc(x.name) + "</div>" +
     '<div class="hrs">until ' + fmtTime(endT(x)) + " · " + fmtH(hours(x)) + (hours(x) === 1 ? " hour" : " hours") + "</div>" +
     (withDate ? '<div class="dt">' + fmtShort(x.date) + "</div>" : "") + (x.note ? '<div class="nt">' + esc(x.note) + "</div>" : "") +
-    (others.length ? '<span class="tag">' + (same ? "CLASH: entered twice" : "CLASH with " + esc(others.join(", "))) + "</span>" : "") + "</span></button></li>";
+    (x.evero ? '<span class="etag">eVero &#10003;</span>' : "") + (others.length ? '<span class="tag">' + (same ? "CLASH: entered twice" : "CLASH with " + esc(others.join(", "))) + "</span>" : "") + "</span></button></li>";
 }
 function renderDay() {
   const list = entries.filter(x => x.date === selected); const ov = overlaps(entries);
@@ -922,6 +943,7 @@ function openForm(entry, date) {
   $("frate").value = r != null ? r : "";
   fillDone(entry ? entry.note : "");
   loadDone().then(ch => { if (ch && $("form").open) fillDone(doneNote()); });
+  $("fevero").checked = !!(entry && entry.evero); // Round 20
   $("delRow").style.display = entry ? "flex" : "none";
   $("ferr").textContent = ""; $("liveWarn").classList.remove("on");
   showHours(); rateHint(); syncPick(); holCheck(); ybCache = {}; balCheck();
@@ -950,7 +972,7 @@ async function submit(force) {
   let body = pending;
   if (!force) {
     const rv = $("frate").value.trim(), only = $("fonly").checked;
-    body = { name: $("fname").value.trim(), date: $("fdate").value, time: $("ftime").value, end: $("fend").value, note: doneNote(),
+    body = { name: $("fname").value.trim(), date: $("fdate").value, time: $("ftime").value, end: $("fend").value, note: doneNote(), evero: $("fevero").checked ? 1 : 0,
              rate: only && rv !== "" ? Number(rv) : null, clientRate: !only && rv !== "" ? Number(rv) : null };
     if (!body.name) return ($("ferr").textContent = "Please type a name.");
     if (!body.date) return ($("ferr").textContent = "Please pick a date.");
@@ -1024,20 +1046,23 @@ function renderTotals() {
   const byAg = ks.some(k => agencyOf(k)), sec = {};
   ks.forEach(k => {
     const g = groups[k], cr = clients[k] && clients[k].rate != null ? clients[k].rate : null;
-    let tH = 0, tA = 0, noRate = 0, rows = "";
+    let tH = 0, tA = 0, noRate = 0, rows = "", nEv = 0;
     g.list.forEach(e => {
       const h = hours(e), r = e.rate != null ? e.rate : cr, amt = r != null ? Math.round(h * r * 100) / 100 : null;
       tH += h; if (amt != null) tA += amt; else noRate++;
-      rows += "<tr" + (e.note ? ' class="hasw"' : "") + "><td>" + parse(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</td><td>" + parse(e.date).toLocaleDateString("en-US", { weekday: "short" }) + "</td><td>" + span(e) +
-        "</td><td class=r>" + fmtH(h) + "</td></tr>" + (e.note ? '<tr class="why"><td colspan=4>' + esc(e.note) + "</td></tr>" : ""); // Round 11: what was done, under each day
+      if (e.evero) nEv++;
+      rows += "<tr" + (e.note || e.evero ? ' class="' + (e.note ? "hasw" : "") + (e.evero ? " evon" : "") + '"' : "") + "><td>" + parse(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</td><td>" + parse(e.date).toLocaleDateString("en-US", { weekday: "short" }) + "</td><td>" + span(e) +
+        "</td><td class=r>" + fmtH(h) + '</td><td class="evc"><input type="checkbox" data-evo="' + esc(e.id) + '" aria-label="Updated on eVero"' + (e.evero ? " checked" : "") + "></td></tr>" + (e.note ? '<tr class="why"><td colspan=5>' + esc(e.note) + "</td></tr>" : ""); // Round 11: what was done, under each day
     });
     gH += tH; gA += tA; gN += g.list.length; missing += noRate;
     const ak = agencyOf(k) ? nkey(agencyOf(k)) : "~none", S = sec[ak] = sec[ak] || { name: agencyOf(k) || "No agency", h: 0, a: 0, n: 0, c: 0, html: "" };
     S.h += tH; S.a += tA; S.n += g.list.length; S.c++;
     S.html += '<section class="client"><h3>' + esc(g.name) + "</h3>" + (clients[k] && clients[k].medicaid ? '<div class="rateline" style="margin-bottom:0">Medicaid #: <b>' + esc(clients[k].medicaid) + "</b></div>" : "") +
       (byAg ? '<div class="rateline" style="margin-bottom:0">Bills to: <b class="billto">' + esc(agencyOf(k) || "no agency") + "</b></div>" : "") + yearRepLine(k, mTo, tH) +
-      '<table class="bk" style="margin-top:8px"><colgroup><col style="width:20%"><col style="width:15%"><col><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Day</th><th>Time</th><th class=r>Hours</th></tr></thead><tbody>' + rows +
-      '<tr class="tot"><td colspan=3>Total, ' + g.list.length + (g.list.length === 1 ? " booking" : " bookings") + "</td><td class=r>" + fmtH(tH) + '</td></tr></tbody></table><button class="btn outline repcov noprint" data-cover="' + esc(k) + '">Billing cover sheet</button></section>';
+      '<table class="bk" style="margin-top:8px"><colgroup><col style="width:19%"><col style="width:14%"><col><col style="width:15%"><col class="evc" style="width:16%"></colgroup><thead><tr><th>Date</th><th>Day</th><th>Time</th><th class=r>Hours</th><th class="evc">eVero</th></tr></thead><tbody>' + rows +
+      '<tr class="tot"><td colspan=3>Total, ' + g.list.length + (g.list.length === 1 ? " booking" : " bookings") + "</td><td class=r>" + fmtH(tH) + '</td><td class="evc"><small>' + nEv + "/" + g.list.length + "</small></td></tr></tbody></table>" +
+      '<button class="btn outline repevo noprint" data-evall="' + esc(k) + '" data-on="' + (nEv < g.list.length ? 1 : 0) + '">' + (nEv < g.list.length ? "Tick all eVero for this client this month" : "Untick all eVero for this client this month") + "</button>" +
+      '<button class="btn outline repcov noprint" data-cover="' + esc(k) + '">Billing cover sheet</button></section>';
   });
   Object.keys(sec).sort((a, b) => a === "~none" ? 1 : b === "~none" ? -1 : sec[a].name.localeCompare(sec[b].name)).forEach(a => {
     const S = sec[a];
@@ -1184,6 +1209,21 @@ $("tClient").onchange = renderTotals;
 $("tAgency").onchange = renderTotals;
 $("tPb").onchange = renderTotals;
 $("printBtn").onclick = () => window.print();
+/* Round 20: "Updated on eVero" ticks in Totals (saved at once; ticked visits show red on the calendar) */
+async function setEvero(ids, on) {
+  const { status } = await api("evero", { method: "POST", body: JSON.stringify({ ids, on: on ? 1 : 0 }) });
+  if (status !== 200) { toast("Could not save. Check the internet and try again."); renderTotals(); return false; }
+  tEntries.forEach(e => { if (ids.includes(e.id)) e.evero = on ? 1 : 0; });
+  renderTotals(); toast(on ? (ids.length > 1 ? ids.length + " visits marked: updated on eVero" : "Marked: updated on eVero") : (ids.length > 1 ? ids.length + " visits unticked" : "eVero tick removed")); return true;
+}
+$("rep").addEventListener("change", e => { const c = e.target.closest("[data-evo]"); if (!c) return; c.disabled = true; setEvero([c.dataset.evo], c.checked); });
+$("rep").addEventListener("click", e => {
+  const b = e.target.closest("[data-evall]"); if (!b) return;
+  const on = b.dataset.on === "1", list = tEntries.filter(x => nkey(x.name) === b.dataset.evall && !!x.evero !== on);
+  if (!list.length) return;
+  if (!confirm((on ? "Mark " : "Untick ") + list.length + (list.length === 1 ? " visit" : " visits") + " of " + list[0].name + " in " + $("tTitle").textContent + (on ? " as updated on eVero?" : " (not updated on eVero)?"))) return;
+  b.disabled = true; setEvero(list.map(x => x.id), on);
+});
 $("rep").addEventListener("click", async e => {
   const b = e.target.closest("[data-saverate]"); if (!b) return;
   const inp = $("rep").querySelector('[data-rate="' + CSS.escape(b.dataset.saverate) + '"]');

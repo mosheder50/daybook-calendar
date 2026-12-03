@@ -7,7 +7,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
 const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const endOf = e => (e.end_time && TIME.test(e.end_time) && mins(e.end_time) > mins(e.time)) ? mins(e.end_time) : mins(e.time) + 60; // no end: 1 hour
 const key = n => n.trim().toLowerCase().replace(/\s+/g, " ");
-const COLS = "id,name,date,time,end_time,rate,note";
+const COLS = "id,name,date,time,end_time,rate,note,evero"; // Round 20 (2026-12-03): evero 1 = "Updated on eVero" ticked
 const txt = (v, n) => String(v == null ? "" : v).trim().replace(/\s+/g, " ").slice(0, n);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v)) || Number(v) < 0) ? null : Math.round(Number(v) * 100) / 100;
 // Round 19 (2026-11-26): hours allowed per year (year_hours) + the day the client's year starts (year_start "MM-DD", empty = Jan 1)
@@ -24,7 +24,7 @@ function clean(b) {
   if (!TIME.test(time)) return { err: "Please pick a start time." };
   if (!TIME.test(end)) return { err: "Please pick an end time." };
   if (mins(end) <= mins(time)) return { err: "The end time must be after the start time." };
-  return { name, date, time, end, note, rate: num(b.rate), clientRate: num(b.clientRate) };
+  return { name, date, time, end, note, rate: num(b.rate), clientRate: num(b.clientRate), evero: b.evero === undefined || b.evero === null ? null : (b.evero ? 1 : 0) };
 }
 
 async function clashes(env, e, exceptId) {
@@ -217,15 +217,23 @@ async function handle(req, env) {
         if (e.clientRate !== null) await setClientRate(env, e.name, e.clientRate);
         else await env.DB.prepare("INSERT INTO clients (name_key,name,rate,updated_at) VALUES (?,?,NULL,?) ON CONFLICT(name_key) DO NOTHING").bind(key(e.name), e.name, now).run();
         if (id) {
-          const r = await env.DB.prepare("UPDATE entries SET name=?,date=?,time=?,end_time=?,rate=?,note=?,updated_at=? WHERE id=?")
-            .bind(e.name, e.date, e.time, e.end, e.rate, e.note, now, id).run();
+          const r = await env.DB.prepare("UPDATE entries SET name=?,date=?,time=?,end_time=?,rate=?,note=?,evero=COALESCE(?,evero),updated_at=? WHERE id=?")
+            .bind(e.name, e.date, e.time, e.end, e.rate, e.note, e.evero, now, id).run();
           if (!r.meta.changes) return json({ error: "That entry was already deleted." }, 404);
           return json({ ok: true });
         }
         const nid = crypto.randomUUID();
-        await env.DB.prepare("INSERT INTO entries (id,name,date,time,end_time,rate,note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
-          .bind(nid, e.name, e.date, e.time, e.end, e.rate, e.note, now, now).run();
+        await env.DB.prepare("INSERT INTO entries (id,name,date,time,end_time,rate,note,evero,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+          .bind(nid, e.name, e.date, e.time, e.end, e.rate, e.note, e.evero ? 1 : 0, now, now).run();
         return json({ ok: true, id: nid });
+      }
+      // Round 20: tick / untick "Updated on eVero" for one or more bookings (Totals tab); nothing else changes
+      if (parts[3] === "evero" && !id && req.method === "POST") {
+        const b = await req.json(); const ids = Array.isArray(b.ids) ? b.ids.map(String).filter(x => x && x.length <= 64).slice(0, 500) : [];
+        if (!ids.length) return json({ error: "Nothing to change." }, 400);
+        const on = b.on ? 1 : 0;
+        const rs = await env.DB.batch(ids.map(x => env.DB.prepare("UPDATE entries SET evero=? WHERE id=?").bind(on, x)));
+        return json({ ok: true, changed: rs.reduce((n, r) => n + (r.meta && r.meta.changes || 0), 0) });
       }
       if (parts[3] === "entries" && id && req.method === "DELETE") {
         await env.DB.prepare("DELETE FROM entries WHERE id=?").bind(id).run();
