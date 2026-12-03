@@ -313,15 +313,15 @@ body.needsignin .wrap,body.needsignin .fab{display:none!important}
 .item.evo .tag{background:#5A080C}
 .etag{display:inline-block;background:#fff;color:var(--red);font-size:12px;font-weight:800;letter-spacing:.03em;border-radius:4px;padding:0 6px;margin:4px 6px 0 0}
 .legend i.evl{background:var(--red);color:#fff;font-style:normal;font-size:10px;line-height:12px;text-align:center;font-weight:800}
-table.bk th.evc,table.bk td.evc{text-align:center;padding-left:0;padding-right:0}
+table.bk th.evc,table.bk td.evc{text-align:center;padding-left:0;padding-right:0}table.bk th.evc{text-transform:none;letter-spacing:0}
 table.bk td.evc input{width:24px;height:24px;margin:0;accent-color:var(--red);cursor:pointer}
 table.bk td.evc small{font-size:12px;color:var(--muted);font-weight:600}
 @media screen{table.bk tr.evon td{color:var(--red);font-weight:600}table.bk tr.evon + tr.why td{color:var(--red)}}
-.repevo{margin-top:10px;height:44px;width:100%;border-color:var(--red);color:var(--red)}
+.btn.outline.repevo{margin-top:10px;height:44px;width:100%;border-color:var(--red);color:var(--red)}
 .evchk{display:flex;align-items:center;gap:12px;margin:14px 0 0;min-height:50px;padding:10px 14px;border:1px solid #CFC8BB;border-radius:var(--r);background:#fff;font-weight:600;font-size:17px;cursor:pointer}
 .evchk input{width:24px;height:24px;flex:none;accent-color:var(--red);margin:0}
 .evchk:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
-@media print{.evc,.repevo,#tEvHint{display:none!important}}
+@media print{.evc,.repevo,#tEvHint{display:none!important}table.bk col.evc{display:table-column!important;width:0!important}}
 </style>
 </head>
 <body>
@@ -1061,7 +1061,7 @@ function renderTotals() {
       (byAg ? '<div class="rateline" style="margin-bottom:0">Bills to: <b class="billto">' + esc(agencyOf(k) || "no agency") + "</b></div>" : "") + yearRepLine(k, mTo, tH) +
       '<table class="bk" style="margin-top:8px"><colgroup><col style="width:19%"><col style="width:14%"><col><col style="width:15%"><col class="evc" style="width:16%"></colgroup><thead><tr><th>Date</th><th>Day</th><th>Time</th><th class=r>Hours</th><th class="evc">eVero</th></tr></thead><tbody>' + rows +
       '<tr class="tot"><td colspan=3>Total, ' + g.list.length + (g.list.length === 1 ? " booking" : " bookings") + "</td><td class=r>" + fmtH(tH) + '</td><td class="evc"><small>' + nEv + "/" + g.list.length + "</small></td></tr></tbody></table>" +
-      '<button class="btn outline repevo noprint" data-evall="' + esc(k) + '" data-on="' + (nEv < g.list.length ? 1 : 0) + '">' + (nEv < g.list.length ? "Tick all eVero for this client this month" : "Untick all eVero for this client this month") + "</button>" +
+      '<button class="btn outline repevo noprint" data-evall="' + esc(k) + '" data-on="' + (nEv < g.list.length ? 1 : 0) + '">' + (nEv < g.list.length ? "Tick all eVero, this month" : "Untick all eVero, this month") + "</button>" +
       '<button class="btn outline repcov noprint" data-cover="' + esc(k) + '">Billing cover sheet</button></section>';
   });
   Object.keys(sec).sort((a, b) => a === "~none" ? 1 : b === "~none" ? -1 : sec[a].name.localeCompare(sec[b].name)).forEach(a => {
